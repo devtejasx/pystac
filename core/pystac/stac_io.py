@@ -302,7 +302,8 @@ class DefaultStacIO(StacIO):
 
             logger = logging.getLogger(__name__)
             try:
-                logger.debug(f"GET {href} Headers: {self.headers}")
+                # Header values can hold credentials, so only log the names.
+                logger.debug(f"GET {href} Headers: {list(self.headers)}")
                 if HAS_URLLIB3:
                     http = urllib3.PoolManager()
                     with http.request(

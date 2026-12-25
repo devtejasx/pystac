@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import tempfile
 import unittest
@@ -137,6 +138,22 @@ def test_headers_stac_io(request_mock: unittest.mock.MagicMock) -> None:
 
     headers = request_mock.call_args[1]["headers"]
     assert headers == {"User-Agent": f"pystac/{pystac.__version__}", **stac_io.headers}
+
+
+@unittest.mock.patch("pystac.stac_io.urllib3.PoolManager.request")
+def test_header_values_are_not_logged(
+    request_mock: unittest.mock.MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    request_mock.return_value.__enter__.return_value.status = 200
+    request_mock.return_value.__enter__.return_value.read.return_value = b"{}"
+    stac_io = DefaultStacIO(headers={"Authorization": "Bearer fake-token-value"})
+
+    with caplog.at_level(logging.DEBUG, logger="pystac.stac_io"):
+        stac_io.read_text("https://example.com/catalog.json")
+
+    assert "GET https://example.com/catalog.json" in caplog.text
+    assert "Authorization" in caplog.text
+    assert "fake-token-value" not in caplog.text
 
 
 @pytest.mark.vcr()
