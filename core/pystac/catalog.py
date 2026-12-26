@@ -211,6 +211,21 @@ class Catalog(STACObject):
     def __repr__(self) -> str:
         return f"<Catalog id={self.id}>"
 
+    @property
+    def stac_io(self) -> pystac.StacIO | None:
+        """The :class:`~pystac.StacIO` that reads the objects this catalog links to.
+
+        It is set when the catalog is read from a file or URL, and ``None`` for a
+        catalog created in Python, which uses :meth:`StacIO.default()
+        <pystac.StacIO.default>`. PySTAC uses the one of the root catalog, so set it
+        there to change how the whole STAC is read.
+        """
+        return self._stac_io
+
+    @stac_io.setter
+    def stac_io(self, stac_io: pystac.StacIO | None) -> None:
+        self._stac_io = stac_io
+
     def set_root(self, root: Catalog | None) -> None:
         STACObject.set_root(self, root)
         if root is not None:

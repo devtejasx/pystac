@@ -298,6 +298,9 @@ It is possible provide auth headers (or any other customer headers) to the
 
   catalog = Catalog.from_file("<URI-requiring-auth>", stac_io=stac_io)
 
+The catalog keeps this object in its :attr:`~pystac.Catalog.stac_io` attribute and uses
+it for everything it links to. Set the attribute on the root catalog to use another one.
+
 You can double check that requests PySTAC is making by adjusting logging level so
 that you see all API calls.
 

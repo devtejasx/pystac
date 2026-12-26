@@ -1266,6 +1266,21 @@ class TestCatalog:
                         self_href, end
                     )
 
+    def test_stac_io_property(self) -> None:
+        assert Catalog("an-id", "A description").stac_io is None
+
+        path = TestCases.get_path("data-files/catalogs/test-case-1/catalog.json")
+        read_with = MockStacIO()
+        cat = Catalog.from_file(path, stac_io=read_with)
+        assert cat.stac_io is read_with
+
+        replacement = MockStacIO()
+        cat.stac_io = replacement
+        read_with.mock.reset_mock()
+        assert list(cat.get_children())
+        assert replacement.mock.read_text.called
+        assert not read_with.mock.read_text.called
+
     @pytest.mark.parametrize("cat", TestCases.all_test_catalogs())
     def test_collections_cache_correctly(self, cat: Catalog) -> None:
         mock_io = MockStacIO()
